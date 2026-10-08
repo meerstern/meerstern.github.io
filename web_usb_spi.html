@@ -36,16 +36,16 @@
 			<label for="spi_cs7">IO7</label>
 			<input type="checkbox" id="spi_cs8" name="SPI_CS" value="spi_cs8">
 			<label for="spi_cs8">IO8</label>	  
-			<p>書込データ</p>　　
-			<input type="text" id="writeData" name="writeData"  style="WIDTH:535px" placeholder="ex) 0x10,0x12...or 16, 18..."></p>	
-			<p>読込データ</p>　　
-			<span id="readData" ></span>	
+			<p>書込データ(Write)</p>　　
+			<input type="text" id="writeData" name="writeData" style="WIDTH:535px" placeholder="ex) 0x10,0x12...or 16, 18..."><p></p>	
+			<p>読込データ(Read)</p>　　
+			<span id="readData"></span>	
 		</div>
-	</body>
-	</br>
-	<button id="connect-button" type="button" disabled>接続</button>
-	<button id="transfer-button" type="button" disabled>送受信</button>
-	<button id="clear-button" type="button">クリア</button>	
+	
+	<br>
+	<button id="connect-button" type="button">接続(Connect)</button>
+	<button id="transfer-button" type="button" disabled="">送受信(Send&Recieve)</button>
+	<button id="clear-button" type="button">クリア(Clear)</button>	
 	
 	<!-- ************************************************************ -->
 	<div onclick="obj=document.getElementById('gpio_setting').style; obj.display=(obj.display=='none')?'block':'none';">
@@ -142,66 +142,66 @@
 			<legend>GPIO Input/Output</legend>	
 			<div>
 			　　<p>GPIO0</p>　　
-			  <input type="radio" id="input0" name="gpio0" value="input0" checked onchange="gpioDirChange();">
-			  <label for="input0">入力</label>
+			  <input type="radio" id="input0" name="gpio0" value="input0" checked="" onchange="gpioDirChange();">
+			  <label for="input0">入力(In)</label>
 			  <input type="radio" id="output0" name="gpio0" value="output0" onchange="gpioDirChange();">
-			  <label for="output0">出力</label>
+			  <label for="output0">出力(Out)</label>
 			</div>	
 			<div>
 			　　<p>GPIO1</p>　　
-			  <input type="radio" id="input1" name="gpio1" value="input1" checked onchange="gpioDirChange();">
-			  <label for="input1">入力</label>
+			  <input type="radio" id="input1" name="gpio1" value="input1" checked="" onchange="gpioDirChange();">
+			  <label for="input1">入力(In)</label>
 			  <input type="radio" id="output1" name="gpio1" value="output1" onchange="gpioDirChange();">
-			  <label for="output1">出力</label>
+			  <label for="output1">出力(Out)</label>
 			</div>	
 			<div>
 			　　<p>GPIO2</p>　　
-			  <input type="radio" id="input2" name="gpio2" value="input2" checked onchange="gpioDirChange();">
-			  <label for="input2">入力</label>
+			  <input type="radio" id="input2" name="gpio2" value="input2" checked="" onchange="gpioDirChange();">
+			  <label for="input2">入力(In)</label>
 			  <input type="radio" id="output2" name="gpio2" value="output2" onchange="gpioDirChange();">
-			  <label for="output2">出力</label>
+			  <label for="output2">出力(Out)</label>
 			</div>	
 			<div>
 			　　<p>GPIO3</p>　　
-			  <input type="radio" id="input3" name="gpio3" value="input3" checked onchange="gpioDirChange();">
-			  <label for="input3">入力</label>
+			  <input type="radio" id="input3" name="gpio3" value="input3" checked="" onchange="gpioDirChange();">
+			  <label for="input3">入力(In)</label>
 			  <input type="radio" id="output3" name="gpio3" value="output3" onchange="gpioDirChange();">
-			  <label for="output3">出力</label>
+			  <label for="output3">出力(Out)</label>
 			</div>	
 			<div>
 			　　<p>GPIO4</p>　　
-			  <input type="radio" id="input4" name="gpio4" value="input4" checked onchange="gpioDirChange();">
-			  <label for="input4">入力</label>
+			  <input type="radio" id="input4" name="gpio4" value="input4" checked="" onchange="gpioDirChange();">
+			  <label for="input4">入力(In)</label>
 			  <input type="radio" id="output4" name="gpio4" value="output4" onchange="gpioDirChange();">
-			  <label for="output4">出力</label>
+			  <label for="output4">出力(Out)</label>
 			</div>	
 			<div>
 			　　<p>GPIO5</p>　　
-			  <input type="radio" id="input5" name="gpio5" value="input5" checked onchange="gpioDirChange();">
-			  <label for="input5">入力</label>
+			  <input type="radio" id="input5" name="gpio5" value="input5" checked="" onchange="gpioDirChange();">
+			  <label for="input5">入力(In)</label>
 			  <input type="radio" id="output5" name="gpio5" value="output5" onchange="gpioDirChange();">
-			  <label for="output5">出力</label>
+			  <label for="output5">出力(Out)</label>
 			</div>	
 			<div>
 			　　<p>GPIO6</p>　　
-			  <input type="radio" id="input6" name="gpio6" value="input6" checked onchange="gpioDirChange();">
-			  <label for="input6">入力</label>
+			  <input type="radio" id="input6" name="gpio6" value="input6" checked="" onchange="gpioDirChange();">
+			  <label for="input6">入力(In)</label>
 			  <input type="radio" id="output6" name="gpio6" value="output6" onchange="gpioDirChange();">
-			  <label for="output6">出力</label>
+			  <label for="output6">出力(Out)</label>
 			</div>	
 			<div>
 			　　<p>GPIO7</p>　　
-			  <input type="radio" id="input7" name="gpio7" value="input7" checked onchange="gpioDirChange();">
-			  <label for="input7">入力</label>
+			  <input type="radio" id="input7" name="gpio7" value="input7" checked="" onchange="gpioDirChange();">
+			  <label for="input7">入力(In)</label>
 			  <input type="radio" id="output7" name="gpio7" value="output7" onchange="gpioDirChange();">
-			  <label for="output7">出力</label>
+			  <label for="output7">出力(Out)</label>
 			</div>
 			<div>
 			　　<p>GPIO8 (Input Only)</p>　　
-			  <input type="radio" id="input8" name="gpio8" value="input8" checked onchange="gpioDirChange();">
-			  <label for="input8">入力</label>
-			  <input type="radio" id="output8" name="gpio8" value="output8" disabled onchange="gpioDirChange();">
-			  <label for="output8">出力</label>
+			  <input type="radio" id="input8" name="gpio8" value="input8" checked="" onchange="gpioDirChange();">
+			  <label for="input8">入力(In)</label>
+			  <input type="radio" id="output8" name="gpio8" value="output8" disabled="" onchange="gpioDirChange();">
+			  <label for="output8">出力(Out)</label>
 			</div>	
 		</fieldset>
 
@@ -271,8 +271,8 @@
 			  <input type="radio" id="on8" name="sw8" value="on8"  onchange="gpioValChange();">
 			  <label for="on8">ON</label>
 			</div>
-			</br>
-			<button id="updateGpio" type="button">IO更新</button>			
+			<br>
+			<button id="updateGpio" type="button">IO更新(Update)</button>			
 		</fieldset>
 	</div>
 	<!-- ************************************************************ -->
@@ -294,26 +294,26 @@
 		<input type='text' id="spi_data_cs_delay" name='spi_data_cs_delay' style="WIDTH:135px"> usec
 		</br>
 		</br>
-		<button id="get_spi_setting" type="button" disabled>読込</button>
-		<button id="set_spi_setting" type="button" disabled>保存</button>	
+		<button id="get_spi_setting" type="button" disabled>読込(Read)</button>
+		<button id="set_spi_setting" type="button" disabled>保存(Save)</button>	
 	</div>
 		
 	
 	<h3>
 		<span>
-		本ツールは<a href="*">USB SPI変換基板</a>とブラウザを介してシリアル通信をテストするツールです
+		本ツールは<a href="https://www.switch-science.com/products/9394">USB SPI変換基板</a>とブラウザを介してシリアル通信をテストするツールです
 		</span>
 	</h3>
 	<h3><span>各設定はRAMに保存されます</span></h3>
 	<h3><span>オフラインやローカル環境でも動作可能です</span></h3>
 	<h3><span>ブラウザはEdgeもしくはChromeのみ対応しています</span></h3>
 	<footer>
-	<p>Copyright (c) 2023 Crescent All Rights Reserved.</p>
+	<p>Copyright (c) 2026 Crescent All Rights Reserved.</p>
 	</footer>
 
 	<script>
 	/*	Web USB SPI For MCP2210
-	 *	Copyright (c) 2023
+	 *	Copyright (c) 2026
 	 *  K.Watanabe,Crescent
 	 *  Released under the MIT license
 	 *  http://opensource.org/licenses/mit-license.php
@@ -401,17 +401,17 @@
 			
 			
 			//Get GPIO I/O Settings
-			Sleep(1);
+			Sleep(10);
 			sendCommand(new Uint8Array([CMD_GET_GPIO_DIR]));
 			
 			
 			//Get GPIO ON/OFF Settings
-			Sleep(1);
+			Sleep(10);
 			sendCommand(new Uint8Array([CMD_GET_GPIO_VAL]));
 			
 			
 			//Get SPI Settings
-			Sleep(1);
+			Sleep(10);
 			sendCommand(new Uint8Array([CMD_GET_SPI_SETTING]));
 			
 									
@@ -462,8 +462,11 @@
 
 			if(writeDataLen!=Number(document.getElementById("spi_bytes").value))
 			{
-				alert('Write Data Size is not the same size of One Transaction Bytes! \nCheck One Transaction Bytes in SPI Settings.');
-				return;
+				//alert('Write Data Size is not the same size of One Transaction Bytes! \nCheck One Transaction Bytes in SPI Settings.');
+				document.getElementById("spi_bytes").value = writeDataLen;
+				spiSettingChange();
+				Sleep(10);
+				//return;
 			}	
 			spiTransfer();
 			//console.log(wdataArry);
