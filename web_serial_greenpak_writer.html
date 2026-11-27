@@ -1,7 +1,6 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
     <title>GreenPAK Writer</title>
 	<style>
 			h1 { font-size:20pt; background-color:#4F4F4F; color:#FFFFFF; font-weight : normal;}
@@ -17,7 +16,7 @@
 		<p>Control Code(7bit I2C Address)</p>　　
 		<select id="I2CAddr" style="width:180px">
 			<option value="0">0x00(0x00)</option>
-			<option value="1" selected>0x01(0x08)</option>
+			<option value="1" selected="">0x01(0x08)</option>
 			<option value="2">0x02(0x10)</option>
 			<option value="3">0x03(0x18)</option>
 			<option value="4">0x04(0x20)</option>
@@ -41,18 +40,20 @@
 	</div>	
 	<div>
 	  <p>メモリ選択(Target)</p>　　	
-      <input type="radio" id="NVM" name="mode" value="NVM" checked onchange="modeChange();">
+      <input type="radio" id="NVM" name="mode" value="NVM" checked="" onchange="modeChange();">
       <label for="NVM">NVM(Chip Configuration)</label>
       <input type="radio" id="EEPROM" name="mode" value="EEPROM" onchange="modeChange();">
       <label for="EEPROM">EEPROM(User Memory)</label>
 	</div>	
-	<h2><span id="msg_string" ></span></h2>
-	</br>	
-	<button id="connect-button" type="button" style="width:140px" disabled>接続(Connect)</button>
-	<button id="ping-button" type="button" style="width:120px" disabled>確認(Ping)</button>
-	<button id="read-button" type="button" style="width:120px" disabled>読込(Read)</button>
-	<button id="erase-button" type="button" style="width:120px" disabled>消去(Erase)</button>
-	<button id="write-button" type="button" style="width:120px" disabled>書込(Write)</button>
+	<h2><span id="msg_string"></span></h2>
+	<br>	
+	<button id="connect-button" type="button" style="width:140px">接続(Connect)</button>
+	<button id="ping-button" type="button" style="width:120px" disabled="">確認(Ping)</button>
+	<button id="read-button" type="button" style="width:120px" disabled="">読込(Read)</button>
+	<button id="erase-button" type="button" style="width:120px" disabled="">消去(Erase)</button>
+	<button id="blank-button" type="button" style="width:120px" disabled="">ブランク(Blank)</button>
+	<button id="write-button" type="button" style="width:120px" disabled="">書込(Write)</button>
+	<button id="verify-button" type="button" style="width:140px" disabled="">ベリファイ(Verify)</button>
 	<h3>
 		<span>
 		本ツールは<a href="https://www.switch-science.com/catalog/6214/">USBシリアルI2C変換基板</a>とブラウザのみでGreenPAKに書込するツールです</span>
@@ -66,12 +67,12 @@
 	<h3><span>ブラウザはEdgeもしくはChromeのみ対応しています</span></h3>
 	<h3><span>本ツールによるデータ読込/書込ミス、データ喪失等、一切の責任を負いかねます</span></h3>
 	<footer>
-	<p>Copyright (c) 2024 Crescent All Rights Reserved.</p>
+	<p>Copyright (c) 2026 Crescent All Rights Reserved.</p>
 	</footer>
 	
 	<script>
 	/*	GreenPAK Writer For SLG46824/SLG46826/SLG47004
-	 *	Copyright (c) 2024
+	 *	Copyright (c) 2026
 	 *  K.Watanabe,Crescent
 	 *  Released under the MIT license
 	 *  http://opensource.org/licenses/mit-license.php
@@ -80,7 +81,9 @@
 	const pingButton = document.getElementById ('ping-button');
 	const readButton = document.getElementById ('read-button');
 	const eraseButton = document.getElementById ('erase-button');
+	const blankButton = document.getElementById ('blank-button');
 	const writeButton = document.getElementById ('write-button');
+	const verifyButton = document.getElementById ('verify-button');
 	const addrSel = document.getElementById ('I2CAddr');
 	const msgString = document.getElementById ('msg_string');
 	
@@ -93,11 +96,15 @@
 	let addr = 0x00;
 	let results = "";
 	let memIndex = 0;
+	let blankByte = 0;
+	let verifyByte = 0;
 	
 	let pingMode = false;
 	let readMode = false;
+	let blankMode = false;
 	let eraseMode = false;
 	let writeMode = false;
+	let verifyMode = false;
 	let NvmMode = true;
 	
 	let NVM_CONFIG = 0x02;
@@ -121,13 +128,17 @@
 		
 		pingButton.disabled = false;
 		readButton.disabled = false;
+		blankButton.disabled = false;
 		eraseButton.disabled = false;
 		writeButton.disabled = false;
+		verifyButton.disabled = false;
 		
 		pingMode = false;
 		readMode = false;
+		blankMode = false;
 		eraseMode = false;
 		writeMode = false;
+		verifyMode = false;
 		
 		
 		
@@ -136,36 +147,47 @@
 			pingButton.disabled = flg;
 			readButton.disabled = flg;
 			eraseButton.disabled = flg;
+			blankButton.disabled = flg;
 			writeButton.disabled = flg;
+			verifyButton.disabled = flg;
 		}
 		
 		//Ping
 		pingButton.addEventListener('click', (event) =>
 		{
-          if (port && port.writable) 
-		  {		  
-			pingMode = true;
-			buttonDisable(true);
-			document.getElementById("msg_string").innerText = "No Device Found";
-			const writer = port.writable.getWriter();			
-			console.log("Ping");
-			var resets = new Uint8Array([0x57, 0x02, 0x5A, 0x55, 0x02, 0x50]);//GPIO0 Out& Set Low
-			writer.write(resets);
-			console.log("reset done.");				
-			Sleep(500);			
-			dataIndex=0;
-			results="";			
-			var addr=addrSel.value;
-			var ctrl=addr<<3;
-			ctrl=ctrl<<1;
-			const bytes = new Uint8Array([0x53, ctrl, 0x01, 0x00, 0x53, ctrl+1, 0x01, 0x50, 0x52, 0x0A, 0x50]);
-			writer.write(bytes);
-			//console.log("Ping End");
-			writer.releaseLock();
-			Sleep(500);	
-			buttonDisable(false);
-          }
+			executePing();
         });
+		
+		
+		async function executePing()
+		{
+			if (port && port.writable) 
+			{		  
+				pingMode = true;
+				buttonDisable(true);
+				document.getElementById("msg_string").innerText = "No Device Found";
+				const writer1 = port.writable.getWriter();			
+				console.log("Ping");
+				var resets = new Uint8Array([0x57, 0x02, 0x5A, 0x04, 0x02, 0x50]);//GPIO0 Out& Set Low
+				writer1.write(resets);
+				writer1.releaseLock();
+				console.log("reset done.");				
+				await Sleep(500);			
+				dataIndex=0;
+				results="";			
+				var addr=addrSel.value;
+				var ctrl=addr<<3;
+				ctrl=ctrl<<1;
+				const bytes = new Uint8Array([0x53, ctrl, 0x01, 0x00, 0x53, ctrl+1, 0x01, 0x50, 0x52, 0x0A, 0x50]);
+				const writer2 = port.writable.getWriter();	
+				writer2.write(bytes);
+				//console.log("Ping End");
+				writer2.releaseLock();
+				await Sleep(500);	
+				buttonDisable(false);
+			}
+		
+		}		
 		
         //NVM Read
 		readButton.addEventListener('click', (event) =>
@@ -174,6 +196,36 @@
 			buttonDisable(true);
 			dataIndex=0;
 			memIndex = 0;
+			results="";
+			executeNvmRead(memIndex);
+        });
+		
+		//NVM Read & Blank check
+		blankButton.addEventListener('click', (event) =>
+		{
+			blankMode = true;
+			buttonDisable(true);
+			dataIndex=0;
+			memIndex = 0;
+			blankByte = 0;
+			results="";
+			executeNvmRead(memIndex);
+        });
+		
+		//NVM Verify
+		verifyButton.addEventListener('click', (event) =>
+		{
+			if(dataArry.length==0)
+			{
+				alert('Hexファイルを選択してください');
+				return;
+			}
+			
+			verifyMode = true;
+			buttonDisable(true);
+			dataIndex=0;
+			memIndex = 0;
+			verifyByte = 0;
 			results="";
 			executeNvmRead(memIndex);
         });
@@ -203,36 +255,36 @@
 		//NVM Erase
 		eraseButton.addEventListener('click', (event) =>
 		{
-			eraseMode = true;
-			buttonDisable(true);
-			var i = 0;
-			dataIndex=0;
 			memIndex = 0;
+			buttonDisable(true);
 			executeNvmErase(memIndex);
         });
 		
-		function executeNvmErase(mindex)
+		async function executeNvmErase(mindex)
 		{
 			if (port && port.writable)
-			{				
-				const writer = port.writable.getWriter();
+			{	
+				eraseMode = true;				
+				dataIndex=0;
+				
 				var addr=addrSel.value;
 				var ctrl=addr<<3;
-				//ctrl|=NVM_CONFIG;
 				ctrl=ctrl<<1;				
-				var bytes = new Uint8Array([0x53, ctrl, 0x02, ERASE_CMD, NVM_AREA2|mindex, 0x50]);
-				var resets = new Uint8Array([0x57, 0x02, 0x5A, 0x55, 0x02, 0x50]);//GPIO0 Out& Set Low
-				dataIndex=0;
+				var bytes = new Uint8Array([0x53, ctrl, 0x02, ERASE_CMD, NVM_AREA2|mindex, 0x50]);				
 				
 				if(NvmMode==false)
 					bytes[4]=ERM_AREA2|mindex;
-					
-				writer.write(bytes);
-				Sleep(100);
-				writer.write(resets);				
-				Sleep(100);
-				console.log("NVM Erase Addr: 0x" + (mindex).toString(16));
-				writer.releaseLock();
+				const writer1 = port.writable.getWriter();	
+				writer1.write(bytes);
+				writer1.releaseLock();
+				await Sleep(500);
+				
+				var resets = new Uint8Array([0x57, 0x02, 0x5A, 0x04, 0x02, 0x50]);//GPIO0 Out& Set Low
+				const writer2 = port.writable.getWriter();
+				writer2.write(resets);
+				writer2.releaseLock();				
+				await Sleep(500);
+				console.log("NVM Erase Addr: 0x" + (mindex).toString(16));				
 			}
 		
 		}
@@ -245,22 +297,26 @@
 			{
 				alert('Hexファイルを選択してください');
 				return;
-			}
+			}			
+			startWrite();
+        });
+		
+		async function startWrite()
+		{
 			writeMode = true;
 			buttonDisable(true);
 			var i = 0;		
 			
 			for ( i=0; i<0x10; i++)
 			{
-				executeNvmWrite(i);
-				//Sleep(1000);
+				await executeNvmWrite(i);
 			}
 			console.log("Write Finished");
 			writeMode = false;
 			buttonDisable(false);
-        });
+		}
 		
-		function executeNvmWrite(mindex)
+		async function executeNvmWrite(mindex)
 		{
 			if (port && port.writable)
 			{				
@@ -298,7 +354,7 @@
 				writer.write(bytes);
 				console.log("NVM Write Addr: 0x" + (mindex).toString(16));
 				//console.log(bytes);	
-				Sleep(300);
+				await Sleep(300);
 				writer.releaseLock();
 				
 			}
@@ -321,18 +377,18 @@
 				  
 					if (value)
 					{
-						
+						//console.log(value);
 						//Ping
 						if(pingMode)
 						{
 							//console.log(value);
-							if(value[0] == 0xF0 || value[1] == 0xF0)
+							if(value[0] == 0xF0 || value[1] == 0xF0 || value[2] == 0xF0 || value[3] == 0xF0)
 							{
 								msgString.innerText = "Found Device!!";
 								console.log("Found Device!!");									
 								pingMode = false;								
 							}								
-							else if(value[0] == 0xF8 || value[1] == 0xF8)
+							else if(value[0] == 0xF8 || value[1] == 0xF8 || value[2] == 0xF8 || value[3] == 0xF8)
 							{
 								msgString.innerText = "No Device Found";
 								console.log("No Device Found");	
@@ -341,7 +397,7 @@
 						}
 						
 						//Read Mode
-						if(readMode)
+						else if(readMode||blankMode||verifyMode)
 						{
 							
 							nvmArry[dataIndex] = value[0];
@@ -353,7 +409,7 @@
 							}
 							else if(memIndex>=0x10)
 							{								
-								readMode = false;
+
 								buttonDisable(false);
 								//Download Binary Data
 								var sData = "";
@@ -372,6 +428,17 @@
 										var valstr = ('00' + (val).toString(16).toUpperCase()).substr(-2);
 										line = line + valstr;
 										checksum += val;
+										
+										if(NvmMode && j!=0x08 && j!=0x0F)
+										{
+											blankByte += val;
+											verifyByte += Math.abs(val-dataArry[i+j*16]);
+										}
+										else
+										{
+											blankByte += val;
+											verifyByte += Math.abs(val-dataArry[i+j*16]);
+										}									
 									}
 									checksum = checksum % 256;
 									if (checksum > 0) checksum = 256 - checksum;
@@ -380,27 +447,58 @@
 									sData = sData + line
 								}
 								
-								sData = sData + ":00000001FF";				
+								sData = sData + ":00000001FF";								
 								
 								var hex = sData;
-								var doc = document.createElement("a");
-								const blob = new Blob([hex], { "type" : "application/octet-stream" });
-								doc.href = URL.createObjectURL(blob);
-								doc.download = "flash.hex";
-								doc.click();
-								console.log(hex);							
+								if(readMode)
+								{
+									var doc = document.createElement("a");
+									const blob = new Blob([hex], { "type" : "application/octet-stream" });
+									doc.href = URL.createObjectURL(blob);
+									doc.download = "flash.hex";
+									doc.click();
+								}
+								else if(blankMode)
+								{
+									if(blankByte==0)
+									{
+										msgString.innerText = "Memory is Blank";
+										console.log("Blank");	
+									}
+									else
+									{
+										msgString.innerText = "Memory is Not Blank";
+										console.log("Not Blank");									
+									}
+								}
+								else if(verifyMode)
+								{
+									if(verifyByte==0)
+									{
+										msgString.innerText = "Verify OK";
+										console.log("Verify OK");	
+									}
+									else
+									{
+										msgString.innerText = "Verify NG";
+										console.log("Verify NG");									
+									}
+								}
+								console.log(hex);
+								readMode = false;
+								blankMode = false;	
+								verifyMode = false;
 							}
-						}
-						
+						}						
 						//Erase Mode
-						if(eraseMode)
+						else if(eraseMode)
 						{
 							//console.log(value);
 							if( (value[0] == 0x4F || value[1] == 0x4B ) && memIndex<0x10 )
 							{
-								Sleep(200);
+								//await Sleep(200);
 								memIndex++;
-								executeNvmErase(memIndex);
+								await executeNvmErase(memIndex);
 							}
 							else if(memIndex>=0x10)
 							{
@@ -409,13 +507,13 @@
 								console.log("Erase Finished");
 							}
 													
-						}
-						
+						}						
 						//Write Mode
-						if(writeMode)
+						else if(writeMode)
 						{						
 							//Nothing todo						
 						}
+						
 					}
 				}
 			}			 
@@ -518,5 +616,6 @@
 	}
 
 	</script>
-  </body>
-</html>
+  
+
+</body></html>
