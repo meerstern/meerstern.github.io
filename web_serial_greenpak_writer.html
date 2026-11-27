@@ -312,6 +312,7 @@
 				await executeNvmWrite(i);
 			}
 			console.log("Write Finished");
+			msgString.innerText = "Write Finished";
 			writeMode = false;
 			buttonDisable(false);
 		}
@@ -505,6 +506,7 @@
 								eraseMode = false;
 								buttonDisable(false);
 								console.log("Erase Finished");
+								msgString.innerText = "Erase Finished";
 							}
 													
 						}						
