@@ -434,7 +434,7 @@
 											blankByte += val;
 											verifyByte += Math.abs(val-dataArry[i+j*16]);
 										}
-										else
+										else if(!NvmMode)
 										{
 											blankByte += val;
 											verifyByte += Math.abs(val-dataArry[i+j*16]);
